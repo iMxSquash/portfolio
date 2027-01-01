@@ -14,4 +14,4 @@ Elwen Coussot est développeur full-stack, actuellement en alternance chez SP Fo
 
 - Les projets présentés (Photoshop, Illustrator, Premiere Pro, etc.) sont chacun hébergés sur leur propre sous-domaine (`<projet>.elwen.dev`) et disposent de leur propre référencement.
 - Projet phare de l'alternance : [detailing.fr](https://detailing.fr), annuaire de professionnels du detailing automobile propulsé par un CMS développé de A à Z chez SP Formation.
-- Autres projets : UrbanFlow (urbanflow.elwen.dev), Glide (glide.elwen.dev), Zenko (zenkoo.vercel.app), Vera (vera-g6.vercel.app), Liquid Glass Tailwind (liquid-glass.elwen.dev, open source).
+- Autres projets : UrbanFlow (urbanflow.elwen.dev), Glide (glide.elwen.dev), Zenko (zenkoo.vercel.app), Vera (vera-g6.vercel.app), Liquid Glass Tailwind (liquid-glass.elwen.dev, open source), Demain (demain.elwen.dev, budget personnel auto-hébergé, open source).
