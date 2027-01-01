@@ -9,6 +9,7 @@ import {
   projectPath,
   safeJsonLdStringify,
   SITE_TAGLINE,
+  splitDescription,
 } from "@/lib/seo";
 
 type SeoFallbackContentProps = {
@@ -62,16 +63,19 @@ export function SeoFallbackContent({ projects }: SeoFallbackContentProps) {
         <section aria-labelledby="seo-projects-heading">
           <h2 id="seo-projects-heading">Projets</h2>
           <ul>
-            {projects.map((project) => (
-              <li key={project.id}>
-                <a href={projectPath(project.slug)}>{project.name}</a> (
-                <a href={project.url} target="_blank" rel="noopener noreferrer">
-                  site du projet
-                </a>
-                ){project.description ? <p>{project.description}</p> : null}
-                {project.tech.length > 0 ? <p>Technologies : {project.tech.join(", ")}</p> : null}
-              </li>
-            ))}
+            {projects.map((project) => {
+              const [summary] = splitDescription(project.description);
+              return (
+                <li key={project.id}>
+                  <a href={projectPath(project.slug)}>{project.name}</a> (
+                  <a href={project.url} target="_blank" rel="noopener noreferrer">
+                    site du projet
+                  </a>
+                  ){summary ? <p>{summary}</p> : null}
+                  {project.tech.length > 0 ? <p>Technologies : {project.tech.join(", ")}</p> : null}
+                </li>
+              );
+            })}
           </ul>
         </section>
       ) : null}

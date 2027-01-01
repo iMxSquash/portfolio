@@ -88,6 +88,21 @@ export function safeJsonLdStringify(value: unknown): string {
   });
 }
 
+/** Search engines cut meta descriptions around 155-160 characters. */
+export const META_DESCRIPTION_MAX = 155;
+
+/**
+ * Paragraphs of a project description, separated by blank lines. The first one
+ * is the summary reused in metadata, JSON-LD and the home page; the others only
+ * show on the project's own page, so the two pages don't duplicate each other.
+ */
+export function splitDescription(description: string | null): string[] {
+  return (description ?? "")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
 /** One `CreativeWork` per visible project, for the ItemList JSON-LD rendered alongside the fallback content (see SeoFallbackContent). */
 export function buildProjectsJsonLd(projects: ProjectRow[]) {
   return {
@@ -99,7 +114,7 @@ export function buildProjectsJsonLd(projects: ProjectRow[]) {
       item: {
         "@type": "CreativeWork",
         name: project.name,
-        description: project.description ?? undefined,
+        description: splitDescription(project.description)[0],
         url: project.url,
         keywords: project.tech.length > 0 ? project.tech.join(", ") : undefined,
         image: project.logo_url,
@@ -127,7 +142,7 @@ export function buildProjectPageJsonLd(project: ProjectRow) {
         "@type": "CreativeWork",
         "@id": `${pageUrl}#project`,
         name: project.name,
-        description: project.description ?? undefined,
+        description: splitDescription(project.description)[0],
         url: project.url,
         mainEntityOfPage: pageUrl,
         keywords: project.tech.length > 0 ? project.tech.join(", ") : undefined,

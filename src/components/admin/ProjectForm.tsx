@@ -10,6 +10,7 @@ import {
 } from "@/app/admin/(protected)/projects/actions";
 import { AppIcon } from "@/components/os/AppIcon";
 import type { ProjectRow } from "@/lib/projects";
+import { META_DESCRIPTION_MAX } from "@/lib/seo";
 
 const INITIAL_STATE: ProjectFormState = {};
 
@@ -108,11 +109,16 @@ export function ProjectForm({ action, project }: ProjectFormProps) {
         </select>
       </Field>
 
-      <Field label="Description" htmlFor="description">
+      <Field
+        label="Description"
+        htmlFor="description"
+        hint={`Le premier paragraphe sert de résumé (Google, accueil), ${META_DESCRIPTION_MAX} caractères conseillés au plus. Après une ligne vide, la suite s'affiche sur la page du projet.`}
+      >
         <textarea
           id="description"
           name="description"
-          rows={3}
+          rows={12}
+          aria-describedby="description-hint"
           defaultValue={project?.description ?? ""}
           className={INPUT_CLASSES}
         />
@@ -222,7 +228,11 @@ function Field({
         {label}
       </label>
       {children}
-      {hint ? <p className="text-xs text-neutral-500">{hint}</p> : null}
+      {hint ? (
+        <p id={`${htmlFor}-hint`} className="text-xs text-neutral-500 dark:text-neutral-400">
+          {hint}
+        </p>
+      ) : null}
     </div>
   );
 }

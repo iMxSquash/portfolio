@@ -62,6 +62,18 @@ export async function getVisibleProjectRows(): Promise<ProjectRow[]> {
   return data as ProjectRow[];
 }
 
+/** Throws instead of returning an empty list: a sitemap without its project pages would tell crawlers they are gone, a 5xx makes them retry. */
+export async function getVisibleProjectSlugs(): Promise<string[]> {
+  const { data, error } = await createPublicClient()
+    .from("projects")
+    .select("slug")
+    .eq("visible", true)
+    .order("sort_order", { ascending: true });
+
+  if (error) throw new Error("Failed to load project slugs from Supabase", { cause: error });
+  return data.map((row) => row.slug as string);
+}
+
 /** Project apps for the OS registry — see os-apps skill for how the result gets merged with `SYSTEM_APPS` and handed to the client via `useAppsStore`. */
 export async function getVisibleProjectApps(): Promise<AppDefinition[]> {
   const rows = await getVisibleProjectRows();

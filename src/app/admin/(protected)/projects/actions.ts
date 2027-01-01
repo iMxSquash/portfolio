@@ -177,9 +177,10 @@ function uniqueSlugError(error: { code?: string } | null): string | null {
   return error?.code === "23505" ? "Ce slug est déjà utilisé par un autre projet." : null;
 }
 
-/** The OS registry (`/`) and the admin list both read from `projects` — revalidate both after any mutation. */
+/** The OS registry (`/`), the project pages and the admin list all read from `projects` — revalidate them after any mutation. */
 function revalidateProjectPaths(): void {
   revalidatePath("/");
+  revalidatePath("/projets/[slug]", "page");
   revalidatePath("/admin/projects");
 }
 

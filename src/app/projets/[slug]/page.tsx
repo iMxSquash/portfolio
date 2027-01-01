@@ -4,13 +4,17 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DISPLAY_NAME } from "@/lib/boot";
 import { getVisibleProjectBySlug, getVisibleProjectRows } from "@/lib/projects";
-import { buildProjectPageJsonLd, projectPath, safeJsonLdStringify } from "@/lib/seo";
+import {
+  buildProjectPageJsonLd,
+  META_DESCRIPTION_MAX,
+  projectPath,
+  safeJsonLdStringify,
+  splitDescription,
+} from "@/lib/seo";
 
-// Projects are edited in the admin: refresh hourly, unknown slugs render on demand.
+// Admin edits revalidate these pages at once; hourly refresh covers edits made directly in the database.
 export const revalidate = 3600;
 
-// Search engines cut meta descriptions around 155-160 characters.
-const DESCRIPTION_MAX = 155;
 const LOGO_SIZE = 72;
 const LINK_CLASS =
   "font-medium text-[var(--system-blue)] underline-offset-4 hover:underline focus-visible:underline";
@@ -25,10 +29,17 @@ export async function generateStaticParams() {
   return projects.map((project) => ({ slug: project.slug }));
 }
 
-function describeProject(project: { name: string; description: string | null }): string {
-  const text =
-    project.description ?? `${project.name}, un projet web développé par ${DISPLAY_NAME}.`;
-  return text.length <= DESCRIPTION_MAX ? text : `${text.slice(0, DESCRIPTION_MAX - 1).trimEnd()}…`;
+function describeProject(project: { name: string; description: string | null }): string[] {
+  const paragraphs = splitDescription(project.description);
+  return paragraphs.length > 0
+    ? paragraphs
+    : [`${project.name}, un projet web développé par ${DISPLAY_NAME}.`];
+}
+
+function toMetaDescription(text: string): string {
+  return text.length <= META_DESCRIPTION_MAX
+    ? text
+    : `${text.slice(0, META_DESCRIPTION_MAX - 1).trimEnd()}…`;
 }
 
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
@@ -36,7 +47,7 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const project = await getVisibleProjectBySlug(slug);
   if (!project) return { title: "Projet introuvable", robots: { index: false } };
   const title = `${project.name}, projet web`;
-  const description = describeProject(project);
+  const description = toMetaDescription(describeProject(project)[0]);
   return {
     title,
     description,
@@ -50,6 +61,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getVisibleProjectBySlug(slug);
   if (!project) notFound();
+  const [summary, ...details] = describeProject(project);
 
   return (
     // The root layout locks the document scroll (OS shell): this page scrolls on its own.
@@ -75,7 +87,14 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           />
           <h1 className="text-3xl font-semibold">{project.name}</h1>
         </header>
-        <p className="text-lg">{describeProject(project)}</p>
+        <p className="text-lg">{summary}</p>
+        {details.length > 0 && (
+          <div className="flex max-w-[60ch] flex-col gap-4 leading-relaxed">
+            {details.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        )}
         {project.tech.length > 0 && (
           <section aria-labelledby="project-tech">
             <h2 id="project-tech" className="mb-2 text-xl font-semibold">
